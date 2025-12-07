@@ -45,3 +45,7 @@ lerna-debug.log*
 *.keystore
 *.jks
 
+# APK files (optional - uncomment if you don't want to commit APKs)
+# *.apk
+# android/app/build/
+

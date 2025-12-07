@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BabylonJS App</string>
+    <string name="title_activity_main">BabylonJS App</string>
+    <string name="package_name">com.babylonjs.androidapp</string>
+    <string name="custom_url_scheme">com.babylonjs.androidapp</string>
+</resources>

@@ -66,6 +66,21 @@ npx cap open android
 
 ## Building APK
 
+### Method 0: Quick Build Script (最简单)
+
+使用提供的一键构建脚本：
+
+**Windows:**
+```bash
+build-apk.bat
+```
+
+**Linux/Mac:**
+```bash
+chmod +x build-apk.sh
+./build-apk.sh
+```
+
 ### Method 1: Using Android Studio (Recommended)
 
 1. Build the web assets:
@@ -98,15 +113,19 @@ npx cap sync android
 ```
 
 2. Navigate to the Android directory and build:
+
+**重要：国内用户必须使用 --init-script 参数来使用阿里云镜像**
+
+For Linux/Mac:
 ```bash
 cd android
-./gradlew assembleDebug
+./gradlew assembleDebug --init-script init.gradle
 ```
 
 For Windows:
 ```bash
 cd android
-gradlew.bat assembleDebug
+gradlew.bat assembleDebug --init-script init.gradle
 ```
 
 The APK will be generated at:
@@ -225,13 +244,53 @@ Example production config:
 </base-config>
 ```
 
+## 国内网络配置说明
+
+本项目已针对国内网络环境进行了优化配置：
+
+### 已配置的镜像源
+
+- 阿里云 Maven 镜像（Google、Public、Central）
+- 自动优先使用国内镜像，失败后回退到官方源
+
+### 配置文件说明
+
+1. **`android/build.gradle`** - 主构建配置，包含阿里云镜像
+2. **`android/init.gradle`** - Gradle 初始化脚本，全局镜像配置
+3. **`android/gradle.properties`** - Gradle 性能优化配置
+
+### 构建注意事项
+
+**重要：** 在国内网络环境下，所有 Gradle 命令都必须添加 `--init-script init.gradle` 参数：
+
+```bash
+# 正确
+gradlew.bat assembleDebug --init-script init.gradle
+
+# 错误（可能失败）
+gradlew.bat assembleDebug
+```
+
+或者使用提供的 `build-apk.bat` 脚本，已自动包含此参数。
+
+### 如果仍然遇到网络问题
+
+1. 检查网络连接
+2. 尝试使用 VPN
+3. 清除 Gradle 缓存：
+```bash
+cd android
+gradlew.bat clean --init-script init.gradle
+```
+
 ## Troubleshooting
 
 ### Build Fails
 
-- Ensure Java 17 or higher is installed
+- Ensure Java 17 or higher is installed (推荐 Java 21)
 - Verify Android SDK is properly configured in Android Studio
-- Try cleaning the build: `cd android && ./gradlew clean`
+- Try cleaning the build: `cd android && gradlew.bat clean --init-script init.gradle`
+- 国内用户：确保使用 `--init-script init.gradle` 参数
 
 ### App Crashes on Android
 
@@ -243,7 +302,20 @@ Example production config:
 
 - Run `npm run build` to rebuild web assets
 - Run `npx cap sync android` to copy to Android
-- Clean and rebuild in Android Studio
+- Clean and rebuild: `cd android && gradlew.bat clean --init-script init.gradle`
+- Rebuild APK using the build script
+
+### SSL 或网络错误
+
+如果遇到类似以下错误：
+- `PKIX path building failed`
+- `Could not HEAD 'https://dl.google.com/...'`
+- `SSL handshake exception`
+
+**解决方案：**
+1. 确保所有 Gradle 命令都使用 `--init-script init.gradle`
+2. 检查 `android/build.gradle` 中镜像配置是否正确
+3. 使用提供的 `build-apk.bat` 脚本自动处理
 
 ## Performance Tips for Mobile
 
